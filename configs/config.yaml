@@ -1,0 +1,134 @@
+# =========================================
+# Corrosion Detection GenAI - Configuration
+# =========================================
+#
+# Every value here can be overridden at runtime via environment variables
+# using the convention CDG_<SECTION>_<KEY>, e.g.:
+#   CDG_BACKEND_PORT=9000
+#   CDG_VISION_MODEL_DEVICE=cuda
+#   CDG_LLM_MODULE_MODEL_NAME=claude-opus-4-7
+# See utils/config_loader.py for details.
+
+project:
+  name: "corrosion-detection-genai"
+  version: "0.1.0"
+  seed: 42
+
+paths:
+  raw_images_dir: "data/raw_images"
+  processed_dir: "data/processed"
+  logs_dir: "logs"
+
+vision_model:
+  type: "yolo"                     # options: "yolo", "cnn", "vit"
+  weights_path: "models/vision_model/weights/best.pt"
+  confidence_threshold: 0.35
+  iou_threshold: 0.45
+  image_size: 640
+  device: "cpu"                    # "cpu", "cuda", "mps"
+  classes:
+    - "no_corrosion"
+    - "mild_corrosion"
+    - "moderate_corrosion"
+    - "severe_corrosion"
+
+llm_module:
+  provider: "anthropic"            # options: "anthropic", "openai"
+  model_name: "claude-sonnet-4-6"
+  temperature: 0.3
+  max_tokens: 1024
+  system_prompt: >
+    You are an expert structural inspection assistant. Given detected
+    corrosion regions, severity levels, and confidence scores from a
+    computer-vision model, write a clear, concise inspection summary,
+    risk assessment, and recommended maintenance actions.
+
+backend:
+  host: "0.0.0.0"
+  port: 8000
+  title: "Corrosion Detection GenAI API"
+  description: >
+    Upload an image of a metal structure to detect corrosion regions and
+    receive an AI-generated inspection report.
+  version: "0.1.0"
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://localhost:3000"
+  reload: true
+
+frontend:
+  host: "0.0.0.0"
+  port: 5173
+  api_url: "http://localhost:8000"
+  app_title: "Corrosion Detector and Assistant"
+
+# Dynamic plant / asset catalog shown in the frontend dropdowns.
+# Add/remove entries here - the frontend reads this list via GET /plants
+# and GET /plants/{plant_id}/assets, nothing is hardcoded in the UI.
+inspection_data:
+  plants:
+    - id: "PLANT-001"
+      name: "Refinery Unit 1"
+      assets:
+        - id: "ASSET-101"
+          name: "Crude Distillation Column"
+        - id: "ASSET-102"
+          name: "Heat Exchanger HX-12"
+        - id: "ASSET-103"
+          name: "Pipe Rack - North"
+    - id: "PLANT-002"
+      name: "Petrochemical Complex 2"
+      assets:
+        - id: "ASSET-201"
+          name: "Storage Tank T-200"
+        - id: "ASSET-202"
+          name: "Cooling Tower CT-5"
+    - id: "PLANT-003"
+      name: "Offshore Platform Alpha"
+      assets:
+        - id: "ASSET-301"
+          name: "Riser Pipe R-3"
+        - id: "ASSET-302"
+          name: "Deck Support Structure"
+
+logging:
+  level: "INFO"
+  log_file: "logs/app.log"
+
+# Plant / Asset registry shown in the UI dropdowns. Fully dynamic - add or
+# remove plants/assets here without touching any code.
+plants:
+  - id: "PLANT-001"
+    name: "Refinery Plant 1"
+    assets:
+      - id: "ASSET-001"
+        name: "Storage Tank A1"
+      - id: "ASSET-002"
+        name: "Pipeline Segment B2"
+      - id: "ASSET-003"
+        name: "Distillation Column C1"
+  - id: "PLANT-002"
+    name: "Refinery Plant 2"
+    assets:
+      - id: "ASSET-101"
+        name: "Storage Tank A1"
+      - id: "ASSET-102"
+        name: "Cooling Tower B1"
+  - id: "PLANT-003"
+    name: "Offshore Platform 3"
+    assets:
+      - id: "ASSET-201"
+        name: "Riser Pipe R1"
+      - id: "ASSET-202"
+        name: "Deck Support Beam D4"
+
+chat:
+  welcome_message: >
+    Hi! Select a plant and asset, upload an inspection image, and I'll
+    analyze it for corrosion and answer any follow-up questions.
+  system_prompt: >
+    You are a corrosion inspection assistant. You have access to the most
+    recent corrosion detection results for the selected plant and asset.
+    Answer the user's questions about the detections, severity, risk level,
+    and recommended maintenance actions clearly and concisely. If no
+    detection has been run yet, ask the user to upload an image first.

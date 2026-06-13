@@ -1,0 +1,22 @@
+# Optional convenience compose file. All ports/URLs come from configs/config.yaml
+# and app/frontend/.env (copy app/frontend/.env.example to app/frontend/.env first).
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - CDG_BACKEND_CORS_ORIGINS=http://localhost:5173
+
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend

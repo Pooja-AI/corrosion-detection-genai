@@ -1,0 +1,29 @@
+# Core
+numpy
+pandas
+pyyaml
+pillow
+tqdm
+
+# Vision
+torch
+torchvision
+opencv-python
+ultralytics        # for YOLO models
+
+# Backend
+fastapi
+uvicorn[standard]
+python-multipart
+
+# GenAI / LLM
+openai
+anthropic
+langchain
+
+# Utilities
+loguru
+
+# Testing
+pytest
+httpx
